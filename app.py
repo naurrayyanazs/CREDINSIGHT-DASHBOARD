@@ -481,6 +481,7 @@ if page == "Overview":
     
     # Spending behavior
     section("Card spending intelligence", "How customers use their credit cards")
+    st.success("Spending behavior section is running.")
 
     oneoff_median = customer["ONEOFF_PURCHASES"].median()
     installment_median = customer["INSTALLMENTS_PURCHASES"].median()
