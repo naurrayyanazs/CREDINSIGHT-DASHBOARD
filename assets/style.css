@@ -490,6 +490,7 @@ hr {
 .ci-floating-tag.tag-one {
     right: -5px;
     top: 10px;
+    z-index: 5;
 }
 
 .ci-floating-tag.tag-two {
