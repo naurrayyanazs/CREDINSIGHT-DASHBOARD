@@ -425,49 +425,37 @@ if page == "Overview":
     ).median()
     median_cash = customer["CASH_ADVANCE"].median()
 
-    st.markdown(f"""
-    <section class="ci-bank-hero">
-        <div class="ci-bank-copy">
-            <div class="eyebrow">CREDINSIGHT · CREDIT INTELLIGENCE</div>
-            <h1>See beyond the card.<br>Understand every customer.</h1>
-            <p>
-                A smarter perspective on credit card behavior.
-                Explore customer segments, purchasing patterns,
-                payment activity, and financial insights in one place.
-            </p>
-            <div class="ci-feature-strip">
-                <span class="ci-feature-chip">CUSTOMER ANALYTICS</span>
-                <span class="ci-feature-chip">BEHAVIOR INTELLIGENCE</span>
-                <span class="ci-feature-chip">SEGMENTATION</span>
-            </div>
-        </div>
-
-        <div class="ci-card-stage">
-            <div class="ci-floating-tag tag-one">
-                CUSTOMER INTELLIGENCE
-            </div>
-
-            <div class="ci-virtual-card">
-                <div class="ci-card-top">
-                    <span>CREDINSIGHT</span>
-                    <span>◉</span>
-                </div>
-                <div class="ci-card-chip"></div>
-                <div class="ci-card-number">
-                    •••• &nbsp; •••• &nbsp; •••• &nbsp; 2026
-                </div>
-                <div class="ci-card-bottom">
-                    <span>VIRTUAL CUSTOMER CARD</span>
-                    <span class="ci-card-brand">CI</span>
-                </div>
-            </div>
-
-            <div class="ci-floating-tag tag-two">
-                FINANCIAL BEHAVIOR ANALYTICS
-            </div>
-        </div>
-    </section>
-    """, unsafe_allow_html=True)
+    
+    st.markdown("""
+<section class="ci-bank-hero">
+<div class="ci-bank-copy">
+<div class="eyebrow">CREDINSIGHT · CREDIT INTELLIGENCE</div>
+<h1>See beyond the card.<br>Understand every customer.</h1>
+<p>A smarter perspective on credit card behavior. Explore customer segments, purchasing patterns, payment activity, and financial insights in one place.</p>
+<div class="ci-feature-strip">
+<span class="ci-feature-chip">CUSTOMER ANALYTICS</span>
+<span class="ci-feature-chip">BEHAVIOR INTELLIGENCE</span>
+<span class="ci-feature-chip">SEGMENTATION</span>
+</div>
+</div>
+<div class="ci-card-stage">
+<div class="ci-floating-tag tag-one">CUSTOMER INTELLIGENCE</div>
+<div class="ci-virtual-card">
+<div class="ci-card-top">
+<span>CREDINSIGHT</span>
+<span>◉</span>
+</div>
+<div class="ci-card-chip"></div>
+<div class="ci-card-number">•••• &nbsp; •••• &nbsp; •••• &nbsp; 2026</div>
+<div class="ci-card-bottom">
+<span>VIRTUAL CUSTOMER CARD</span>
+<span class="ci-card-brand">CI</span>
+</div>
+</div>
+<div class="ci-floating-tag tag-two">FINANCIAL BEHAVIOR ANALYTICS</div>
+</div>
+</section>
+""", unsafe_allow_html=True)
 
     # Financial snapshot
     section("Financial snapshot", "Median customer values · Original data scale")
