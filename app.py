@@ -487,6 +487,8 @@ if page == "Overview":
     installment_median = customer["INSTALLMENTS_PURCHASES"].median()
     cash_median = customer["CASH_ADVANCE"].median()
     payment_median = customer["PAYMENTS"].median()
+    st.write("Spending data:", oneoff_median, installment_median)
+    st.write("Payment data:", cash_median, payment_median, full_payment_median)
     full_payment_median = customer["PRC_FULL_PAYMENT"].median() * 100
 
     left, right = st.columns([1.15, 1])
