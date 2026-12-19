@@ -3,7 +3,8 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from pathlib import Path
+from pathlib i
+mport Path
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import RobustScaler
 from sklearn.cluster import KMeans, AgglomerativeClustering
@@ -116,9 +117,10 @@ def load_source_data(file_bytes):
         raise ValueError(f"Kolom dataset tidak lengkap: {', '.join(missing_cols)}")
 
     clean = raw.copy()
-    numeric_cols = clean.select_dtypes(include=np.number).columns.tolist()
-    imputer = SimpleImputer(strategy="median")
-    clean[numeric_cols] = imputer.fit_transform(clean[numeric_cols])
+imputer = SimpleImputer(strategy="median")
+clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]] = imputer.fit_transform(
+    clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]]
+)
 
     transformed = clean.copy()
     for col in LOG_COLS:
