@@ -116,10 +116,10 @@ def load_source_data(file_bytes):
         raise ValueError(f"Kolom dataset tidak lengkap: {', '.join(missing_cols)}")
 
     clean = raw.copy()
-imputer = SimpleImputer(strategy="median")
-clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]] = imputer.fit_transform(
-    clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]]
-)
+    imputer = SimpleImputer(strategy="median")
+    clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]] = imputer.fit_transform(
+        clean[["MINIMUM_PAYMENTS", "CREDIT_LIMIT"]]
+    )
 
     transformed = clean.copy()
     for col in LOG_COLS:
