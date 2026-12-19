@@ -477,76 +477,202 @@ if page == "Overview":
             <div class="ci-finance-note">{note}</div>
         </div>
         """, unsafe_allow_html=True)
-
     
     # Spending behavior
-    section("Card spending intelligence", "How customers use their credit cards")
+    section("Card spending intelligence", "A closer look at customer spending and payment patterns")
 
+    # 1. Calculate spending indicators
     oneoff_median = customer["ONEOFF_PURCHASES"].median()
     installment_median = customer["INSTALLMENTS_PURCHASES"].median()
     cash_median = customer["CASH_ADVANCE"].median()
     payment_median = customer["PAYMENTS"].median()
     full_payment_median = customer["PRC_FULL_PAYMENT"].median() * 100
-    full_payment_median = customer["PRC_FULL_PAYMENT"].median() * 100
 
-    left, right = st.columns([1.15, 1])
+    total_oneoff = customer["ONEOFF_PURCHASES"].sum()
+    total_installment = customer["INSTALLMENTS_PURCHASES"].sum()
+    total_cash = customer["CASH_ADVANCE"].sum()
+    total_purchase = total_oneoff + total_installment
+
+    installment_share = (
+        total_installment / total_purchase * 100
+        if total_purchase > 0 else 0
+    )
+
+    purchase_frequency = customer["PURCHASES_FREQUENCY"].median() * 100
+
+    # 2. KPI cards
+    k1, k2, k3, k4 = st.columns(4)
+
+    k1.metric(
+        "Total Purchase Volume",
+        f"{total_purchase:,.0f}",
+        help="Total one-off and installment purchases"
+    )
+    k2.metric(
+        "Median Purchase",
+        f"{(oneoff_median + installment_median):,.2f}",
+        help="Median one-off plus median installment purchases"
+    )
+    k3.metric(
+        "Installment Share",
+        f"{installment_share:.1f}%",
+        help="Share of installment purchases in total purchase volume"
+    )
+    k4.metric(
+        "Median Purchase Frequency",
+        f"{purchase_frequency:.1f}%",
+        help="Median purchase frequency across customers"
+    )
+
+    st.markdown("")
+
+    # 3. Spending composition and purchase distribution
+    left, right = st.columns([1, 1])
 
     with left:
-        section("Purchase composition", "Median purchase amount")
+        section("Spending composition", "Share of total purchase volume")
 
-        spending_data = pd.DataFrame({
+        composition_data = pd.DataFrame({
             "Purchase type": ["One-off purchases", "Installment purchases"],
-            "Median amount": [oneoff_median, installment_median]
+            "Amount": [total_oneoff, total_installment]
+        })
+
+        fig = px.pie(
+            composition_data,
+            names="Purchase type",
+            values="Amount",
+            hole=0.68,
+            color="Purchase type",
+            color_discrete_map={
+                "One-off purchases": "#3976C5",
+                "Installment purchases": "#75A9E5"
+            }
+        )
+
+        fig.update_traces(
+            textinfo="percent",
+            textposition="outside",
+            marker=dict(line=dict(color="white", width=3))
+        )
+
+        fig.update_layout(
+            height=340,
+            showlegend=True,
+            legend=dict(orientation="h", y=-0.12),
+            margin=dict(l=20, r=20, t=25, b=45),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+
+        st.plotly_chart(fig, use_container_width=True)
+
+    with right:
+        section("Purchase amount comparison", "Median amount per customer")
+
+        comparison_data = pd.DataFrame({
+            "Category": [
+                "One-off purchases",
+                "Installment purchases",
+                "Cash advance"
+            ],
+            "Median amount": [
+                oneoff_median,
+                installment_median,
+                cash_median
+            ]
         })
 
         fig = px.bar(
-            spending_data,
-            x="Purchase type",
+            comparison_data,
+            x="Category",
             y="Median amount",
-            color="Purchase type",
+            color="Category",
             text="Median amount",
-            color_discrete_sequence=["#3976C5", "#75A9E5"]
+            color_discrete_sequence=[
+                "#3976C5", "#75A9E5", "#A9C9ED"
+            ]
         )
+
         fig.update_traces(
             texttemplate="%{text:,.0f}",
             textposition="outside",
             cliponaxis=False
         )
-        fig = style_fig(fig, 340)
-        fig.update_layout(showlegend=False)
+
+        fig.update_layout(
+            height=340,
+            showlegend=False,
+            yaxis_title=None,
+            xaxis_title=None,
+            margin=dict(l=20, r=20, t=35, b=20),
+            paper_bgcolor="rgba(0,0,0,0)",
+            plot_bgcolor="rgba(0,0,0,0)"
+        )
+
         st.plotly_chart(fig, use_container_width=True)
 
-    with right:
-        section("Payment behavior", "Median values across customers")
+    # 4. Purchase frequency distribution
+    section("Customer purchase frequency", "Distribution of purchase activity")
 
-        payment_data = pd.DataFrame({
-            "Indicator": [
-                "Cash advance",
-                "Payments",
-                "Full payment ratio"
-            ],
-            "Value": [
-                cash_median,
-                payment_median,
-                full_payment_median
-            ]
-        })
+    fig = px.histogram(
+        customer,
+        x="PURCHASES_FREQUENCY",
+        nbins=25,
+        color_discrete_sequence=["#3976C5"],
+        labels={"PURCHASES_FREQUENCY": "Purchase frequency"}
+    )
 
-        for _, item in payment_data.iterrows():
-            st.markdown(f"""
-            <div class="ci-finance-card" style="margin-bottom:12px;">
-                <div class="ci-finance-label">{item['Indicator']}</div>
-                <div class="ci-finance-value">{item['Value']:,.2f}</div>
-                <div class="ci-finance-note">Customer median</div>
-            </div>
-            """, unsafe_allow_html=True)
+    fig.update_layout(
+        height=300,
+        showlegend=False,
+        xaxis_title="Purchase frequency",
+        yaxis_title="Number of customers",
+        margin=dict(l=20, r=20, t=25, b=20),
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)"
+    )
+
+    st.plotly_chart(fig, use_container_width=True)
+
+    # 5. Payment behavior
+    section("Payment behavior", "Customer payment indicators")
+
+    p1, p2, p3 = st.columns(3)
+
+    with p1:
+        st.markdown(f"""
+        <div class="ci-finance-card">
+            <div class="ci-finance-label">Cash advance</div>
+            <div class="ci-finance-value">{cash_median:,.2f}</div>
+            <div class="ci-finance-note">Median per customer</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with p2:
+        st.markdown(f"""
+        <div class="ci-finance-card">
+            <div class="ci-finance-label">Payments</div>
+            <div class="ci-finance-value">{payment_median:,.2f}</div>
+            <div class="ci-finance-note">Median per customer</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    with p3:
+        st.markdown(f"""
+        <div class="ci-finance-card">
+            <div class="ci-finance-label">Full payment ratio</div>
+            <div class="ci-finance-value">{full_payment_median:.2f}%</div>
+            <div class="ci-finance-note">Median across customers</div>
+        </div>
+        """, unsafe_allow_html=True)
 
     st.caption(
-        "All values are customer-level medians. "
-        "Full payment ratio is the median of PRC_FULL_PAYMENT, expressed as a percentage."
+        "Purchase volume represents the sum of one-off and installment purchases. "
+        "Cash advance is displayed separately because it is not classified as a purchase."
     )
 
     section("Customer at a glance", "Dataset snapshot")
+
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total customers", f"{len(customer):,}")
     c2.metric("Customer segments", "3")
