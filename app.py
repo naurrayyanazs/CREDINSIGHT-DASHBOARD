@@ -481,15 +481,12 @@ if page == "Overview":
     
     # Spending behavior
     section("Card spending intelligence", "How customers use their credit cards")
-    st.success("Spending behavior section is running.")
 
     oneoff_median = customer["ONEOFF_PURCHASES"].median()
     installment_median = customer["INSTALLMENTS_PURCHASES"].median()
     cash_median = customer["CASH_ADVANCE"].median()
     payment_median = customer["PAYMENTS"].median()
     full_payment_median = customer["PRC_FULL_PAYMENT"].median() * 100
-    st.write("Spending data:", oneoff_median, installment_median)
-    st.write("Payment data:", cash_median, payment_median, full_payment_median)
     full_payment_median = customer["PRC_FULL_PAYMENT"].median() * 100
 
     left, right = st.columns([1.15, 1])
