@@ -566,3 +566,111 @@ hr {
         transform: rotate(-2deg);
     }
 }
+
+
+/* =========================================
+   CREDINSIGHT — SPENDING INTELLIGENCE
+========================================= */
+
+/* Dashboard section spacing */
+div[data-testid="stVerticalBlock"] {
+    gap: 1rem;
+}
+
+/* KPI metric cards */
+div[data-testid="stMetric"] {
+    background: linear-gradient(145deg, #FFFFFF 0%, #F5F9FF 100%);
+    border: 1px solid #E1EAF5;
+    border-radius: 20px;
+    padding: 22px 22px 18px 22px;
+    box-shadow: 0 8px 24px rgba(36, 74, 120, 0.06);
+    min-height: 125px;
+}
+
+div[data-testid="stMetricLabel"] {
+    color: #71839A;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+div[data-testid="stMetricValue"] {
+    color: #244A78;
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+}
+
+/* Chart containers */
+div[data-testid="stPlotlyChart"] {
+    background: #FFFFFF;
+    border: 1px solid #E3EAF3;
+    border-radius: 22px;
+    padding: 12px;
+    box-shadow: 0 8px 25px rgba(36, 74, 120, 0.045);
+    overflow: hidden;
+}
+
+/* Payment cards */
+.ci-finance-card {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, #FFFFFF 0%, #F1F6FD 100%);
+    border: 1px solid #E0EAF5;
+    border-radius: 20px;
+    padding: 24px;
+    min-height: 135px;
+    box-shadow: 0 8px 24px rgba(36, 74, 120, 0.06);
+}
+
+.ci-finance-card::after {
+    content: "";
+    position: absolute;
+    width: 100px;
+    height: 100px;
+    border: 1px solid rgba(57, 118, 197, 0.12);
+    border-radius: 50%;
+    right: -30px;
+    top: -35px;
+}
+
+.ci-finance-label {
+    color: #71839A;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+}
+
+.ci-finance-value {
+    color: #244A78;
+    font-family: 'Manrope', sans-serif;
+    font-size: 27px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+}
+
+.ci-finance-note {
+    color: #3976C5;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+/* Captions */
+div[data-testid="stCaptionContainer"] {
+    color: #8493A6;
+    font-size: 12px;
+}
+
+/* Section headings */
+h2, h3 {
+    color: #24364B;
+    font-family: 'Manrope', sans-serif;
+    letter-spacing: -0.5px;
+}
+
+/* Subtle hover effect */
+div[data-testid="stMetric"]:hover,
+.ci-finance-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 13px 30px rgba(36, 74, 120, 0.10);
+    transition: all 0.25s ease;
+}
