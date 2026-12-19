@@ -414,12 +414,82 @@ metrics = result["metrics"]
 # ------------------------------------------------------------
 # PAGE: OVERVIEW
 # ------------------------------------------------------------
+
 if page == "Overview":
-    hero(
-        "CUSTOMER INTELLIGENCE PLATFORM",
-        "Every customer tells a story.",
-        "Explore customer segments, understand purchasing activity, and uncover behavioral patterns from credit card data."
-    )
+    # Financial summary from the original customer data
+    median_balance = customer["BALANCE"].median()
+    median_limit = customer["CREDIT_LIMIT"].median()
+    median_purchase = (
+        customer["ONEOFF_PURCHASES"] +
+        customer["INSTALLMENTS_PURCHASES"]
+    ).median()
+    median_cash = customer["CASH_ADVANCE"].median()
+
+    st.markdown(f"""
+    <section class="ci-bank-hero">
+        <div class="ci-bank-copy">
+            <div class="eyebrow">CREDINSIGHT · CREDIT INTELLIGENCE</div>
+            <h1>See beyond the card.<br>Understand every customer.</h1>
+            <p>
+                A smarter perspective on credit card behavior.
+                Explore customer segments, purchasing patterns,
+                payment activity, and financial insights in one place.
+            </p>
+            <div class="ci-feature-strip">
+                <span class="ci-feature-chip">CUSTOMER ANALYTICS</span>
+                <span class="ci-feature-chip">BEHAVIOR INTELLIGENCE</span>
+                <span class="ci-feature-chip">SEGMENTATION</span>
+            </div>
+        </div>
+
+        <div class="ci-card-stage">
+            <div class="ci-floating-tag tag-one">
+                CUSTOMER INTELLIGENCE
+            </div>
+
+            <div class="ci-virtual-card">
+                <div class="ci-card-top">
+                    <span>CREDINSIGHT</span>
+                    <span>◉</span>
+                </div>
+                <div class="ci-card-chip"></div>
+                <div class="ci-card-number">
+                    •••• &nbsp; •••• &nbsp; •••• &nbsp; 2026
+                </div>
+                <div class="ci-card-bottom">
+                    <span>VIRTUAL CUSTOMER CARD</span>
+                    <span class="ci-card-brand">CI</span>
+                </div>
+            </div>
+
+            <div class="ci-floating-tag tag-two">
+                FINANCIAL BEHAVIOR ANALYTICS
+            </div>
+        </div>
+    </section>
+    """, unsafe_allow_html=True)
+
+    # Financial snapshot
+    section("Financial snapshot", "Median customer values · Original data scale")
+
+    finance_cols = st.columns(4)
+
+    finance_items = [
+        ("Median balance", median_balance, "Outstanding balance"),
+        ("Median credit limit", median_limit, "Available credit limit"),
+        ("Median purchases", median_purchase, "One-off + installment"),
+        ("Median cash advance", median_cash, "Cash advance amount"),
+    ]
+
+    for col, (label, value, note) in zip(finance_cols, finance_items):
+        col.markdown(f"""
+        <div class="ci-finance-card">
+            <div class="ci-finance-label">{label}</div>
+            <div class="ci-finance-value">{value:,.2f}</div>
+            <div class="ci-finance-note">{note}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
     section("Customer at a glance", "Dataset snapshot")
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Total customers", f"{len(customer):,}")
