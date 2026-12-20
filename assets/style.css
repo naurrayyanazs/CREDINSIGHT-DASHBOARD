@@ -620,6 +620,11 @@ div[data-testid="stPlotlyChart"] {
     padding: 24px;
     min-height: 135px;
     box-shadow: 0 8px 24px rgba(36, 74, 120, 0.06);
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    transition: all 0.25s ease;
 }
 
 .ci-finance-card::after {
@@ -673,4 +678,38 @@ div[data-testid="stMetric"]:hover,
     transform: translateY(-3px);
     box-shadow: 0 13px 30px rgba(36, 74, 120, 0.10);
     transition: all 0.25s ease;
+}
+
+/* Premium payment card accents */
+.ci-finance-card {
+    background:
+        radial-gradient(circle at 95% 5%,
+        rgba(117, 169, 229, 0.15),
+        transparent 35%),
+        linear-gradient(145deg, #FFFFFF, #F3F7FD);
+    border: 1px solid #DCE6F2;
+    border-radius: 22px;
+    padding: 26px;
+    min-height: 155px;
+    box-shadow: 0 10px 28px rgba(36, 74, 120, 0.07);
+}
+
+.ci-finance-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 16px 32px rgba(36, 74, 120, 0.12);
+    border-color: #A9C9ED;
+}
+
+.ci-finance-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #244A78;
+    letter-spacing: -1px;
+}
+
+.ci-finance-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #71839A;
+    letter-spacing: 0.2px;
 }
