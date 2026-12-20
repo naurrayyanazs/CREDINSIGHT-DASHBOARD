@@ -1037,60 +1037,460 @@ elif page == "Association Rules":
         "Support shows how frequently both sides occur together. Confidence is the proportion of customers with the antecedent who also have the consequent. Lift above 1 indicates a positive association relative to the consequent's baseline frequency. Association does not establish causality."
     )
 
+
 # ------------------------------------------------------------
 # PAGE: CUSTOMER EXPLORER
 # ------------------------------------------------------------
 elif page == "Customer Explorer":
-    hero(
-        "CUSTOMER EXPLORER",
-        "One customer. A clearer picture.",
-        "Search a customer ID to explore its cluster assignment, activity category, and original-scale financial behavior."
-    )
-    ids = customer["CUST_ID"].astype(str).tolist()
-    search_id = st.text_input("Search customer ID", placeholder="Enter CUST_ID, for example C1000001")
+
+    st.markdown("""
+    <div style="
+        background: linear-gradient(115deg, #244A78 0%, #3976C5 65%, #75A9E5 100%);
+        padding: 30px 34px;
+        border-radius: 22px;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        margin-bottom: 25px;
+    ">
+        <div style="font-size: 11px; letter-spacing: 2px; font-weight: 700; opacity: .8;">
+            CUSTOMER INTELLIGENCE · CUSTOMER 360
+        </div>
+        <div style="font-size: 30px; font-weight: 800; margin-top: 9px;">
+            Know your customer better.
+        </div>
+        <div style="font-size: 14px; opacity: .85; margin-top: 8px;">
+            A complete view of customer identity, financial behavior, and segment position.
+        </div>
+        <div style="
+            position:absolute; right:-35px; top:-85px;
+            width:230px; height:230px;
+            border:1px solid rgba(255,255,255,.18);
+            border-radius:50%;
+        "></div>
+        <div style="
+            position:absolute; right:55px; top:45px;
+            width:115px; height:115px;
+            border:1px solid rgba(255,255,255,.18);
+            border-radius:50%;
+        "></div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    # CUSTOMER SEARCH
+    section("Find a customer", "Search using the unique customer ID")
+
+    search_col, info_col = st.columns([1.5, 1])
+
+    with search_col:
+        search_id = st.text_input(
+            "Customer ID",
+            placeholder="Example: C10005",
+            key="customer_explorer_search"
+        )
+
+    with info_col:
+        st.markdown("<div style='height:28px'></div>", unsafe_allow_html=True)
+        st.caption(f"Total available customers: {len(customer):,}")
+
+    ids = sorted(customer["CUST_ID"].dropna().astype(str).unique())
+
     if search_id.strip():
-        matches = [x for x in ids if search_id.strip().lower() in x.lower()]
+        matches = [
+            x for x in ids
+            if search_id.strip().lower() in x.lower()
+        ]
     else:
         matches = []
+
     if not matches:
-        st.info("Masukkan CUST_ID untuk melihat profil pelanggan.")
+        st.info("Masukkan Customer ID untuk membuka profil pelanggan.")
     else:
-        chosen = st.selectbox("Matching customer IDs", matches[:100])
-        row = customer.loc[customer["CUST_ID"].astype(str) == chosen].iloc[0]
-        st.markdown(f"### Customer profile · {chosen}")
-        a, b = st.columns(2)
-        a.metric("Customer segment", row["Segment"])
-        b.metric("Activity category", row["Activity_Category"])
-
-        feature_cards = [
-            ("Balance", "BALANCE"),
-            ("Purchase frequency", "PURCHASES_FREQUENCY"),
-            ("Purchase transactions", "PURCHASES_TRX"),
-            ("One-off purchases", "ONEOFF_PURCHASES"),
-            ("Installment purchases", "INSTALLMENTS_PURCHASES"),
-            ("Cash advance", "CASH_ADVANCE"),
-            ("Payments", "PAYMENTS"),
-            ("Credit limit", "CREDIT_LIMIT"),
-        ]
-        cols = st.columns(4)
-        for i, (label, colname) in enumerate(feature_cards):
-            value = row[colname]
-            if "FREQUENCY" in colname:
-                text = f"{value:.3f}"
-            elif colname == "PURCHASES_TRX":
-                text = f"{value:,.0f}"
-            else:
-                text = f"{value:,.2f}"
-            cols[i % 4].metric(label, text)
-
-        with st.expander("View complete customer record"):
-            st.dataframe(row.to_frame("Value"), use_container_width=True)
-        st.download_button(
-            "Download customer profile",
-            row.to_frame("Value").to_csv().encode("utf-8"),
-            file_name=f"{chosen}_profile.csv",
-            mime="text/csv"
+        chosen = st.selectbox(
+            "Select matching customer",
+            matches[:100],
+            key="customer_explorer_selected"
         )
+
+        row = customer.loc[
+            customer["CUST_ID"].astype(str) == chosen
+        ].iloc[0]
+
+        # CUSTOMER PROFILE HEADER
+        st.markdown(f"""
+        <div style="
+            background:#FFFFFF;
+            border:1px solid #DCE6F2;
+            border-radius:20px;
+            padding:22px 25px;
+            margin-top:12px;
+            margin-bottom:20px;
+            box-shadow:0 5px 20px rgba(36,74,120,.045);
+        ">
+            <div style="display:flex; align-items:center; gap:17px;">
+                <div style="
+                    width:62px; height:62px; min-width:62px;
+                    border-radius:18px;
+                    background:linear-gradient(145deg,#DCEBFC,#A9C9ED);
+                    display:flex; align-items:center; justify-content:center;
+                    color:#244A78; font-size:25px; font-weight:800;
+                ">C</div>
+                <div style="flex:1;">
+                    <div style="font-size:11px; color:#71839A; letter-spacing:1.5px; font-weight:700;">
+                        CUSTOMER PROFILE
+                    </div>
+                    <div style="font-size:23px; color:#244A78; font-weight:800; margin-top:3px;">
+                        {chosen}
+                    </div>
+                    <div style="font-size:13px; color:#71839A;">
+                        Credit Card Customer
+                    </div>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        segment = str(row["Segment"])
+        activity = str(row["Activity_Category"])
+
+        segment_color = SEGMENT_COLORS.get(segment, "#3976C5")
+        activity_color = ACTIVITY_COLORS.get(activity, "#71839A")
+
+        st.markdown(f"""
+        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:20px;">
+            <div style="
+                background:#EAF2FF; color:{segment_color};
+                border-radius:30px; padding:9px 16px;
+                font-size:12px; font-weight:700;
+            ">SEGMENT · {segment}</div>
+            <div style="
+                background:#F1F5FA; color:{activity_color};
+                border-radius:30px; padding:9px 16px;
+                font-size:12px; font-weight:700;
+            ">ACTIVITY · {activity}</div>
+        </div>
+        """, unsafe_allow_html=True)
+
+        # KEY FINANCIAL INDICATORS
+        section("Financial snapshot", "Key indicators from the selected customer")
+
+        balance = float(row["BALANCE"])
+        credit_limit = float(row["CREDIT_LIMIT"])
+        payments = float(row["PAYMENTS"])
+        transactions = int(row["PURCHASES_TRX"])
+        purchase_frequency = float(row["PURCHASES_FREQUENCY"])
+
+        k1, k2, k3, k4 = st.columns(4)
+
+        k1.metric("Current balance", f"${balance:,.2f}")
+        k2.metric("Credit limit", f"${credit_limit:,.2f}")
+        k3.metric("Total payments", f"${payments:,.2f}")
+        k4.metric("Purchase transactions", f"{transactions:,}")
+
+        # TABS
+        tab_overview, tab_behavior, tab_benchmark, tab_record = st.tabs([
+            "Overview",
+            "Financial Behavior",
+            "Segment Benchmark",
+            "Full Record"
+        ])
+
+        # ----------------------------------------------------
+        # TAB 1: OVERVIEW
+        # ----------------------------------------------------
+        with tab_overview:
+
+            left, right = st.columns([1, 1])
+
+            with left:
+                section("Credit utilization", "Balance relative to credit limit")
+
+                utilization = (
+                    balance / credit_limit * 100
+                    if credit_limit > 0 else 0
+                )
+
+                fig = go.Figure(go.Indicator(
+                    mode="gauge+number",
+                    value=min(utilization, 100),
+                    number={
+                        "suffix": "%",
+                        "font": {"size": 34, "color": "#244A78"}
+                    },
+                    title={
+                        "text": "Credit utilization",
+                        "font": {"size": 14, "color": "#71839A"}
+                    },
+                    gauge={
+                        "axis": {"range": [0, 100], "ticksuffix": "%"},
+                        "bar": {"color": "#3976C5"},
+                        "bgcolor": "#EAF2FF",
+                        "borderwidth": 0,
+                        "steps": [
+                            {"range": [0, 30], "color": "#E4F3F0"},
+                            {"range": [30, 70], "color": "#FFF1D9"},
+                            {"range": [70, 100], "color": "#FCE6E2"}
+                        ]
+                    }
+                ))
+
+                fig = style_fig(fig, 290)
+                fig.update_layout(margin=dict(l=25, r=25, t=55, b=15))
+                st.plotly_chart(fig, use_container_width=True)
+
+                if credit_limit > 0 and utilization > 100:
+                    st.caption("Balance exceeds the recorded credit limit.")
+                else:
+                    st.caption("Calculated as Balance / Credit Limit × 100.")
+
+            with right:
+                section("Purchase activity", "Customer purchasing frequency")
+
+                activity_data = pd.DataFrame({
+                    "Indicator": [
+                        "Purchase frequency",
+                        "One-off frequency",
+                        "Installment frequency"
+                    ],
+                    "Value": [
+                        row["PURCHASES_FREQUENCY"],
+                        row["ONEOFF_PURCHASES_FREQUENCY"],
+                        row["PURCHASES_INSTALLMENTS_FREQUENCY"]
+                    ]
+                })
+
+                fig = px.bar(
+                    activity_data,
+                    x="Value",
+                    y="Indicator",
+                    orientation="h",
+                    color="Value",
+                    color_continuous_scale=["#A9C9ED", "#3976C5"],
+                    text="Value"
+                )
+                fig.update_traces(
+                    texttemplate="%{text:.2f}",
+                    textposition="outside",
+                    cliponaxis=False
+                )
+                fig.update_layout(coloraxis_showscale=False)
+                fig = style_fig(fig, 290)
+                fig.update_xaxes(range=[0, 1.12])
+                st.plotly_chart(fig, use_container_width=True)
+
+            section("Customer highlights", "A quick interpretation of the selected record")
+
+            h1, h2, h3 = st.columns(3)
+
+            with h1:
+                insight(
+                    "Purchasing activity",
+                    f"This customer has {transactions:,} purchase transactions and a purchase frequency of {purchase_frequency:.3f}."
+                )
+
+            with h2:
+                insight(
+                    "Credit position",
+                    f"The recorded balance is ${balance:,.2f}, against a credit limit of ${credit_limit:,.2f}."
+                )
+
+            with h3:
+                insight(
+                    "Payment behavior",
+                    f"Total recorded payments are ${payments:,.2f}. Full payment ratio: {row['PRC_FULL_PAYMENT']:.2f}."
+                )
+
+        # ----------------------------------------------------
+        # TAB 2: FINANCIAL BEHAVIOR
+        # ----------------------------------------------------
+        with tab_behavior:
+
+            section("Spending composition", "Breakdown of the customer's purchase behavior")
+
+            purchase_data = pd.DataFrame({
+                "Purchase type": [
+                    "One-off purchases",
+                    "Installment purchases",
+                    "Cash advance"
+                ],
+                "Amount": [
+                    row["ONEOFF_PURCHASES"],
+                    row["INSTALLMENTS_PURCHASES"],
+                    row["CASH_ADVANCE"]
+                ]
+            })
+
+            left, right = st.columns([1.15, 1])
+
+            with left:
+                fig = px.bar(
+                    purchase_data,
+                    x="Purchase type",
+                    y="Amount",
+                    color="Purchase type",
+                    text="Amount",
+                    color_discrete_sequence=[
+                        "#3976C5", "#75A9E5", "#329D9C"
+                    ]
+                )
+                fig.update_traces(
+                    texttemplate="$%{text:,.0f}",
+                    textposition="outside",
+                    cliponaxis=False
+                )
+                fig = style_fig(fig, 360)
+                fig.update_layout(showlegend=False)
+                st.plotly_chart(fig, use_container_width=True)
+
+            with right:
+                section("Payment composition", "Payments and minimum payments")
+
+                payment_data = pd.DataFrame({
+                    "Payment type": [
+                        "Payments",
+                        "Minimum payments"
+                    ],
+                    "Amount": [
+                        row["PAYMENTS"],
+                        row["MINIMUM_PAYMENTS"]
+                    ]
+                })
+
+                fig = px.pie(
+                    payment_data,
+                    names="Payment type",
+                    values="Amount",
+                    hole=.62,
+                    color_discrete_sequence=["#3976C5", "#A9C9ED"]
+                )
+                fig.update_traces(
+                    textposition="inside",
+                    textinfo="percent+label"
+                )
+                fig = style_fig(fig, 360)
+                st.plotly_chart(fig, use_container_width=True)
+
+            section("Transaction details", "Additional financial indicators")
+
+            details = st.columns(4)
+            details[0].metric(
+                "Cash advance transactions",
+                f"{int(row['CASH_ADVANCE_TRX']):,}"
+            )
+            details[1].metric(
+                "Cash advance frequency",
+                f"{row['CASH_ADVANCE_FREQUENCY']:.3f}"
+            )
+            details[2].metric(
+                "Full payment ratio",
+                f"{row['PRC_FULL_PAYMENT']:.3f}"
+            )
+            details[3].metric(
+                "Customer tenure",
+                f"{row['TENURE']:.0f} months"
+            )
+
+        # ----------------------------------------------------
+        # TAB 3: SEGMENT BENCHMARK
+        # ----------------------------------------------------
+        with tab_benchmark:
+
+            section(
+                "Compare with customer segment",
+                "Selected customer versus the median of their K-Means segment"
+            )
+
+            cluster_id = int(row["KMeans_Cluster"])
+            segment_median = result["median_km"][cluster_id]
+
+            benchmark_options = {
+                "Balance": "BALANCE",
+                "Purchase transactions": "PURCHASES_TRX",
+                "Purchase frequency": "PURCHASES_FREQUENCY",
+                "Payments": "PAYMENTS",
+                "Cash advance": "CASH_ADVANCE",
+                "Credit limit": "CREDIT_LIMIT"
+            }
+
+            selected_metric = st.selectbox(
+                "Choose financial indicator",
+                list(benchmark_options.keys()),
+                key="customer_benchmark_metric"
+            )
+
+            metric_col = benchmark_options[selected_metric]
+            customer_value = float(row[metric_col])
+            median_value = float(segment_median[metric_col])
+
+            benchmark_data = pd.DataFrame({
+                "Comparison": [
+                    "Selected customer",
+                    "Segment median"
+                ],
+                "Value": [
+                    customer_value,
+                    median_value
+                ]
+            })
+
+            fig = px.bar(
+                benchmark_data,
+                x="Comparison",
+                y="Value",
+                color="Comparison",
+                text="Value",
+                color_discrete_sequence=["#3976C5", "#A9C9ED"]
+            )
+            fig.update_traces(
+                texttemplate="%{text:,.2f}",
+                textposition="outside",
+                cliponaxis=False
+            )
+            fig = style_fig(fig, 370)
+            fig.update_layout(showlegend=False)
+            st.plotly_chart(fig, use_container_width=True)
+
+            if median_value != 0:
+                difference = (
+                    (customer_value - median_value)
+                    / abs(median_value) * 100
+                )
+                st.metric(
+                    "Difference from segment median",
+                    f"{difference:+.2f}%"
+                )
+            else:
+                st.metric(
+                    "Difference from segment median",
+                    "Not available"
+                )
+
+            st.caption(
+                "The comparison uses the median of the customer's K-Means segment, "
+                "not the median of all customers. A higher value does not automatically "
+                "indicate better or worse financial behavior."
+            )
+
+        # ----------------------------------------------------
+        # TAB 4: FULL RECORD
+        # ----------------------------------------------------
+        with tab_record:
+
+            section("Complete customer information", "Original dataset values")
+
+            st.dataframe(
+                row.to_frame("Value"),
+                use_container_width=True
+            )
+
+            st.download_button(
+                "Download customer report",
+                row.to_frame("Value").to_csv().encode("utf-8"),
+                file_name=f"{chosen}_customer_report.csv",
+                mime="text/csv",
+                use_container_width=True
+            )
+            
 # ------------------------------------------------------------
 # PAGE: MY COLLECTION
 # ------------------------------------------------------------
