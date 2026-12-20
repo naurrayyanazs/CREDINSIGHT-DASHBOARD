@@ -666,6 +666,35 @@ if page == "Overview":
         </div>
         """, unsafe_allow_html=True)
 
+    # 6. Spending insight card
+    if installment_median > oneoff_median:
+        spending_message = (
+            "Customers show a stronger preference for installment purchases "
+            "than one-off purchases based on median transaction amounts."
+        )
+    elif oneoff_median > installment_median:
+        spending_message = (
+            "One-off purchases have a higher median amount than installment purchases."
+        )
+    else:
+        spending_message = (
+            "One-off and installment purchases have the same median amount."
+        )
+
+    st.markdown(f"""
+    <div class="ci-spending-insight">
+        <div class="ci-insight-top">
+            <span class="ci-insight-tag">SPENDING INTELLIGENCE</span>
+            <span class="ci-insight-mark">01</span>
+        </div>
+        <div class="ci-insight-title">Customer spending insight</div>
+        <div class="ci-insight-description">{spending_message}</div>
+        <div class="ci-insight-footer">
+            Based on customer-level median purchase amounts
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
     st.caption(
         "Purchase volume represents the sum of one-off and installment purchases. "
         "Cash advance is displayed separately because it is not classified as a purchase."
