@@ -504,12 +504,12 @@ if page == "Overview":
     k1, k2, k3, k4 = st.columns(4)
 
     k1.metric(
-        "Total Purchase Volume",
+        "Total Spending",
         f"{total_purchase:,.0f}",
         help="Total one-off and installment purchases"
     )
     k2.metric(
-        "Median Purchase",
+        "Median Spending",
         f"{(oneoff_median + installment_median):,.2f}",
         help="Median one-off plus median installment purchases"
     )
@@ -519,7 +519,7 @@ if page == "Overview":
         help="Share of installment purchases in total purchase volume"
     )
     k4.metric(
-        "Median Purchase Frequency",
+        "Purchase Frequency",
         f"{purchase_frequency:.1f}%",
         help="Median purchase frequency across customers"
     )
