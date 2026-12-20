@@ -364,6 +364,9 @@ def fmt_num(value):
 # ------------------------------------------------------------
 # SIDEBAR
 # ------------------------------------------------------------
+if "active_page" not in st.session_state:
+    st.session_state.active_page = "Overview"
+
 with st.sidebar:
     st.markdown("""
     <div class="ci-brand">
@@ -373,20 +376,76 @@ with st.sidebar:
         <div class="ci-brand-sub">CUSTOMER INTELLIGENCE</div>
       </div>
     </div>
-    <div class="ci-sidebar-caption">ANALYTICS WORKSPACE</div>
+
+    <div class="ci-profile">
+      <div class="ci-avatar">
+        <svg viewBox="0 0 80 80" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="40" cy="40" r="39" fill="#DCEBFC"/>
+          <path d="M13 70 Q17 51 40 51 Q63 51 67 70" fill="#3976C5"/>
+          <path d="M25 34 Q25 15 40 15 Q55 15 55 34 L53 45 Q49 55 40 55 Q31 55 27 45Z" fill="#F0C6A5"/>
+          <path d="M24 34 Q22 14 41 13 Q59 14 57 36 L51 29 Q43 31 31 25 L27 37Z" fill="#35445B"/>
+          <circle cx="34" cy="38" r="1.7" fill="#35445B"/>
+          <circle cx="46" cy="38" r="1.7" fill="#35445B"/>
+          <path d="M36 46 Q40 49 44 46" stroke="#A45D50" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="ci-profile-copy">
+        <div class="ci-profile-name">Credit Analyst</div>
+        <div class="ci-profile-role">Analytics Workspace</div>
+      </div>
+    </div>
+
+    <div class="ci-sidebar-caption">WORKSPACE</div>
     """, unsafe_allow_html=True)
-    page = st.radio(
-        "NAVIGATION",
-        ["Overview", "Customer Segmentation", "Customer Activity",
-         "Association Rules", "Customer Explorer"],
-        label_visibility="collapsed"
-    )
+
+    workspace_pages = [
+        "Overview",
+        "Customer Segmentation",
+        "Customer Activity",
+        "Association Rules",
+        "Customer Explorer"
+    ]
+
+    for item in workspace_pages:
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            use_container_width=True,
+            type="primary" if st.session_state.active_page == item else "secondary"
+        ):
+            st.session_state.active_page = item
+            st.rerun()
+
+    st.markdown("""
+    <div class="ci-sidebar-caption" style="margin-top: 25px;">
+        MY COLLECTION
+    </div>
+    """, unsafe_allow_html=True)
+
+    collection_pages = [
+        "Saved Insights",
+        "Favorite Analyses",
+        "Recent Activity"
+    ]
+
+    for item in collection_pages:
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            use_container_width=True,
+            type="primary" if st.session_state.active_page == item else "secondary"
+        ):
+            st.session_state.active_page = item
+            st.rerun()
+
     st.markdown("---")
-    st.markdown("**DATA SOURCE**")
+    st.caption("DATA SOURCE")
     st.caption("CC GENERAL.csv")
     st.caption("Credit Card Customer Analytics")
     st.markdown("---")
     st.caption("CREDINSIGHT · 2026")
+
+page = st.session_state.active_page
 
 # ------------------------------------------------------------
 # LOAD DATA
@@ -1014,6 +1073,35 @@ elif page == "Customer Explorer":
             file_name=f"{chosen}_profile.csv",
             mime="text/csv"
         )
+# ------------------------------------------------------------
+# PAGE: MY COLLECTION
+# ------------------------------------------------------------
+elif page == "Saved Insights":
+    hero(
+        "SAVED INSIGHTS",
+        "Your insights, all in one place.",
+        "Access important customer insights that you have saved."
+    )
+    st.info("Belum ada insight yang disimpan.")
+    st.caption("Insight yang disimpan nantinya akan muncul di halaman ini.")
+
+elif page == "Favorite Analyses":
+    hero(
+        "FAVORITE ANALYSES",
+        "Your go-to analyses.",
+        "Keep your most useful analytical views close at hand."
+    )
+    st.info("Belum ada analisis favorit.")
+    st.caption("Analisis yang ditandai sebagai favorit nantinya akan muncul di sini.")
+
+elif page == "Recent Activity":
+    hero(
+        "RECENT ACTIVITY",
+        "Your workspace history.",
+        "Review your recent activities in CREDINSIGHT."
+    )
+    st.info("Belum ada aktivitas terbaru.")
+    st.caption("Riwayat aktivitas akan ditampilkan di halaman ini.")
 
 st.markdown(
     '<div class="ci-footer">CREDINSIGHT · Credit Card Customer Analytics · Customer behavior analytics, made clearer.</div>',
