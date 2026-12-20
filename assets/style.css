@@ -713,3 +713,72 @@ div[data-testid="stMetric"]:hover,
     color: #71839A;
     letter-spacing: 0.2px;
 }
+
+
+/* Spending Intelligence Insight Card */
+.ci-spending-insight {
+    position: relative;
+    overflow: hidden;
+    margin: 18px 0 22px;
+    padding: 27px 30px;
+    border-radius: 22px;
+    background: linear-gradient(115deg, #173B68, #3976C5 70%, #75A9E5);
+    color: white;
+    box-shadow: 0 14px 32px rgba(36, 74, 120, 0.14);
+}
+
+.ci-spending-insight::after {
+    content: "";
+    position: absolute;
+    width: 180px;
+    height: 180px;
+    border: 1px solid rgba(255,255,255,.18);
+    border-radius: 50%;
+    right: -45px;
+    top: -85px;
+    box-shadow: 0 0 0 22px rgba(255,255,255,.04),
+                0 0 0 45px rgba(255,255,255,.03);
+}
+
+.ci-insight-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.ci-insight-tag {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    color: #DCEBFF;
+}
+
+.ci-insight-mark {
+    font-size: 12px;
+    color: #DCEBFF;
+    font-weight: 700;
+}
+
+.ci-insight-title {
+    margin-top: 22px;
+    font-size: 21px;
+    font-weight: 800;
+    color: white;
+    font-family: 'Manrope', sans-serif;
+}
+
+.ci-insight-description {
+    max-width: 720px;
+    margin-top: 9px;
+    color: #F0F6FF;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+.ci-insight-footer {
+    margin-top: 18px;
+    padding-top: 13px;
+    border-top: 1px solid rgba(255,255,255,.2);
+    color: #DCEBFF;
+    font-size: 11px;
+}
