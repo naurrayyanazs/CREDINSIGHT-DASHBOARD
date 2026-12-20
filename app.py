@@ -361,6 +361,7 @@ def segment_counts(frame, col):
 def fmt_num(value):
     return f"{value:,.0f}"
 
+
 # ------------------------------------------------------------
 # SIDEBAR
 # ------------------------------------------------------------
@@ -368,6 +369,7 @@ if "active_page" not in st.session_state:
     st.session_state.active_page = "Overview"
 
 with st.sidebar:
+
     st.markdown("""
     <div class="ci-brand">
       <div class="ci-mark">C</div>
@@ -407,23 +409,23 @@ with st.sidebar:
     ]
 
     workspace_icons = {
-    "Overview": ":material/dashboard:",
-    "Customer Segmentation": ":material/groups:",
-    "Customer Activity": ":material/monitoring:",
-    "Association Rules": ":material/account_tree:",
-    "Customer Explorer": ":material/search:"
-}
+        "Overview": ":material/dashboard:",
+        "Customer Segmentation": ":material/groups:",
+        "Customer Activity": ":material/monitoring:",
+        "Association Rules": ":material/account_tree:",
+        "Customer Explorer": ":material/search:"
+    }
 
-for item in workspace_pages:
-    if st.button(
-        item,
-        key=f"nav_{item}",
-        icon=workspace_icons[item],
-        use_container_width=True,
-        type="primary" if st.session_state.active_page == item else "secondary"
-    ):
-        st.session_state.active_page = item
-        st.rerun()
+    for item in workspace_pages:
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            icon=workspace_icons[item],
+            use_container_width=True,
+            type="primary" if st.session_state.active_page == item else "secondary"
+        ):
+            st.session_state.active_page = item
+            st.rerun()
 
     st.markdown("""
     <div class="ci-sidebar-caption" style="margin-top: 25px;">
@@ -438,24 +440,24 @@ for item in workspace_pages:
     ]
 
     collection_icons = {
-    "Saved Insights": ":material/bookmark:",
-    "Favorite Analyses": ":material/favorite:",
-    "Recent Activity": ":material/history:"
-}
+        "Saved Insights": ":material/bookmark:",
+        "Favorite Analyses": ":material/favorite:",
+        "Recent Activity": ":material/history:"
+    }
 
-for item in collection_pages:
-    if st.button(
-        item,
-        key=f"nav_{item}",
-        icon=collection_icons[item],
-        use_container_width=True,
-        type="primary" if st.session_state.active_page == item else "secondary"
-    ):
-        st.session_state.active_page = item
-        st.rerun()
+    for item in collection_pages:
+        if st.button(
+            item,
+            key=f"nav_{item}",
+            icon=collection_icons[item],
+            use_container_width=True,
+            type="primary" if st.session_state.active_page == item else "secondary"
+        ):
+            st.session_state.active_page = item
+            st.rerun()
 
     st.markdown("---")
-    st.caption("DATA SOURCE")
+    st.markdown("**DATA SOURCE**")
     st.caption("CC GENERAL.csv")
     st.caption("Credit Card Customer Analytics")
     st.markdown("---")
